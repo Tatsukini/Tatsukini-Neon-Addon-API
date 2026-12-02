@@ -1,0 +1,104 @@
+// Copyright (C) 2026 Tatsukini
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Tatsukini-Neon-Addon-API — 插件公共 API 层。
+// 仿 Fabric API 的思路：能力通过一个插件注入，别的插件按需取用，
+// 而不是各自在页面里重复实现同一套工具。
+
+const GLOBAL_KEY = 'TatsukiniNeonAddon';
+const API_VERSION = 1;
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+function withAlpha(hex, alpha) {
+  const a = clamp(Number(alpha), 0, 1);
+  const s = String(hex || '#ffffff').replace('#', '').trim();
+  const rgb = s.length === 3 ? s.split('').map((c) => c + c).join('') : s.slice(0, 6);
+  if (a >= 0.999) return `#${rgb.toUpperCase()}`;
+  const n = parseInt(rgb.padEnd(6, '0'), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/** 把 dB 频谱按对数分布压成 n 段，返回 0–1 数组。 */
+function spectrumBands(frame, bands = 48) {
+  const count = clamp(Math.round(Number(bands) || 48), 4, 512);
+  const out = new Float32Array(count);
+  const left = frame?.freqL || frame?.freq || null;
+  const right = frame?.freqR || null;
+  if (!left || !left.length) return out;
+  const low = 1;
+  const high = Math.max(low + 1, Math.floor(left.length * 0.62));
+  for (let i = 0; i < count; i += 1) {
+    const t = count <= 1 ? 0 : i / (count - 1);
+    const bin = clamp(Math.round(low * Math.pow(high / low, t)), 0, left.length - 1);
+    const norm = (db) => (Number.isFinite(db) ? clamp((db + 92) / 92, 0, 1) : 0);
+    const l = norm(left[bin]);
+    const r = right && right.length ? norm(right[bin]) : l;
+    out[i] = (l + r) * 0.5;
+  }
+  return out;
+}
+
+export async function activate(context) {
+  const registry = new Map();
+  const api = {
+    version: API_VERSION,
+    scope: `${context.plugin.id}@${context.plugin.version}`,
+
+    // ── 工具 ──────────────────────────────────────────────
+    clamp,
+    withAlpha,
+    spectrumBands,
+    lerp: (a, b, t) => a + (b - a) * t,
+    debounce(fn, ms = 200) {
+      let handle = 0;
+      return (...args) => {
+        clearTimeout(handle);
+        handle = setTimeout(() => fn(...args), Math.max(16, Number(ms) || 200));
+      };
+    },
+    waitFor(check, { timeout = 4000, interval = 80 } = {}) {
+      const started = performance.now();
+      return new Promise((resolve) => {
+        const tick = () => {
+          let value = null;
+          try { value = check(); } catch { value = null; }
+          if (value) { resolve(value); return; }
+          if (performance.now() - started > timeout) { resolve(null); return; }
+          setTimeout(tick, interval);
+        };
+        tick();
+      });
+    },
+    prefixedLog(pluginId) {
+      return (...args) => console.log(`[${pluginId}]`, ...args);
+    },
+
+    // ── 注册表：其它插件可以往这里挂自己的东西 ─────────────
+    register(name, value) {
+      if (typeof name !== 'string' || !name) throw new Error('register 需要字符串名字');
+      registry.set(name, value);
+      return () => registry.delete(name);
+    },
+    get(name, fallback = null) {
+      return registry.has(name) ? registry.get(name) : fallback;
+    },
+    list() {
+      return [...registry.keys()];
+    },
+  };
+
+  const previous = window[GLOBAL_KEY];
+  if (previous && typeof previous === 'object') {
+    // 热重载时保留已有注册项，只换工具层。
+    for (const key of previous.list ? previous.list() : []) {
+      if (!registry.has(key)) registry.set(key, previous.get(key));
+    }
+  }
+  window[GLOBAL_KEY] = api;
+  context.toast('插件公共 API 已就绪（Tatsukini-Neon-Addon-API）', 'info');
+}
+
+export async function deactivate() {
+  if (window[GLOBAL_KEY]) delete window[GLOBAL_KEY];
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Tatsukini-Neon-Addon-API",
+  "id": "tatsukini-neon-addon-api",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "entry": "index.js",
+  "description": "NEON//SCOPE 插件公共 API 层：给插件开发用的共享工具箱与注册表（仿 Fabric API 的注入方式）。",
+  "author": "Tatsukini",
+  "license": "AGPL-3.0-or-later",
+  "repository": "https://github.com/Tatsukini/Tatsukini-Neon-Addon-API",
+  "permissions": ["modules"],
+  "keywords": ["api", "library", "addon"]
+}
