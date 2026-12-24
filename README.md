@@ -10,7 +10,7 @@
 Tatsukini/Tatsukini-Neon-Addon-API
 ```
 
-要求 **NEON//SCOPE apiVersion 2 及以上**（`V0.1.4_Alpha_Canary_1202_16` 起）。
+要求 **NEON//SCOPE apiVersion 1 及以上**：兼容 `V0.1.4_Alpha_Canary_1117_5`（当前 stable）与 `V0.1.4_Alpha_Canary_1222_04`（canary）。其中的 `analyzeAudio / getAnalysis / timeline` 包装需要宿主 ≥ 1222_04；旧宿主上这些函数安全返回 `null` / 空数组，不会报错。
 
 > 它是**可选**的。别的插件应当先检测 `window.TatsukiniNeonAddon` 是否存在，不存在就退回自己的实现——不要硬依赖它。
 
@@ -36,7 +36,7 @@ if (api) {
 
 | 成员 | 说明 |
 | --- | --- |
-| `version` | API 层版本号，目前 `1` |
+| `version` | API 层版本号，目前 `2` |
 | `scope` | 注入方插件的 id@version |
 | `clamp(v, a, b)` | 数值钳制 |
 | `lerp(a, b, t)` | 线性插值 |
@@ -45,6 +45,31 @@ if (api) {
 | `debounce(fn, ms)` | 防抖，最小间隔 16 ms |
 | `waitFor(check, {timeout, interval})` | 轮询直到 `check()` 返回真值，超时返回 `null` |
 | `prefixedLog(pluginId)` | 带插件前缀的 `console.log` |
+| `hasAudioAnalysis()` | 宿主是否提供 `audio.analyze()`（≥ 1222_04） |
+| `analyzeAudio(options?)` | 调宿主离线分析，返回 `AnalysisResult`；旧宿主返回 `null` |
+| `getAnalysis()` | 取已缓存的分析结果；未分析/旧宿主为 `null` |
+| `hasTimeline()` | 宿主是否提供 `timeline.addEffects()`（≥ 1222_04） |
+| `addTimelineEffects(effects)` | 批量写入标准 effect 动作；旧宿主返回 `[]` |
+| `addTimelineCue(script)` | 按动画脚本写 cue；旧宿主返回 `[]` |
+| `generatedTimelineCues()` | 本插件生成的 cue 列表；旧宿主返回 `[]` |
+| `removeTimelineGenerated()` | 清除本插件生成的动作，返回数量；旧宿主返回 `0` |
+
+### 宿主扩展 API（需要宿主 ≥ 1222_04）
+
+```js
+const api = window.TatsukiniNeonAddon;
+if (api?.hasAudioAnalysis()) {
+  const a = await api.analyzeAudio();          // 同 context.audio.analyze()
+  const bpm = a?.bpm || 0;
+}
+if (api?.hasTimeline()) {
+  api.removeTimelineGenerated();
+  api.addTimelineEffects([{ time: 34.65, duration: 0.9, effect: 'chroma-shake', amount: 60 }]);
+}
+```
+
+- 分析 / 时间轴是宿主插件 API 3 的可选扩展；包装函数只做存在性检查与转发，不改变语义。
+- 说明见宿主仓库 `docs/PLUGIN_API_EXTENSIONS.md`；没有这些能力的旧宿主（如 1117_5 稳定版）上，`has*` 返回 false，其余安全返回空值。
 
 ### 注册表
 

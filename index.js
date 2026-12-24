@@ -6,7 +6,7 @@
 // 而不是各自在页面里重复实现同一套工具。
 
 const GLOBAL_KEY = 'TatsukiniNeonAddon';
-const API_VERSION = 1;
+const API_VERSION = 2;
 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
@@ -74,7 +74,19 @@ export async function activate(context) {
       return (...args) => console.log(`[${pluginId}]`, ...args);
     },
 
-    // ── 注册表：其它插件可以往这里挂自己的东西 ─────────────
+    // ── 宿主扩展 API（需要宿主 1222_04+；旧宿主上安全返回空值）─────
+// audio.analyze()/getAnalysis() 与 timeline.addEffects/addCue/generated/removeGenerated
+// 由宿主以可选字段提供；这里做存在性保护，方便插件一处判断。
+hasAudioAnalysis: () => typeof context.audio?.analyze === 'function',
+hasTimeline: () => typeof context.timeline?.addEffects === 'function',
+analyzeAudio: (options) => (typeof context.audio?.analyze === 'function' ? context.audio.analyze(options) : Promise.resolve(null)),
+getAnalysis: () => (typeof context.audio?.getAnalysis === 'function' ? context.audio.getAnalysis() : null),
+addTimelineEffects: (effects) => (typeof context.timeline?.addEffects === 'function' ? context.timeline.addEffects(effects) : []),
+addTimelineCue: (script) => (typeof context.timeline?.addCue === 'function' ? context.timeline.addCue(script) : []),
+generatedTimelineCues: () => (typeof context.timeline?.generated === 'function' ? context.timeline.generated() : []),
+removeTimelineGenerated: () => (typeof context.timeline?.removeGenerated === 'function' ? context.timeline.removeGenerated() : 0),
+
+// ── 注册表：其它插件可以往这里挂自己的东西 ─────────────
     register(name, value) {
       if (typeof name !== 'string' || !name) throw new Error('register 需要字符串名字');
       registry.set(name, value);
