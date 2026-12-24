@@ -1,4 +1,4 @@
-# Tatsukini-Neon-Addon-API
+﻿# Tatsukini-Neon-Addon-API
 
 **NEON//SCOPE 的插件公共 API 层** —— 仿 Fabric API 的思路：能力通过一个插件注入，别的插件按需取用，而不是每个插件都在页面里重复实现同一套工具。
 
@@ -69,7 +69,7 @@ if (api?.hasTimeline()) {
 ```
 
 - 分析 / 时间轴是宿主插件 API 3 的可选扩展；包装函数只做存在性检查与转发，不改变语义。
-- 说明见宿主仓库 `docs/PLUGIN_API_EXTENSIONS.md`；没有这些能力的旧宿主（如 1117_5 稳定版）上，`has*` 返回 false，其余安全返回空值。
+- 说明见宿主仓库 `docs/PLUGIN_API_EXTENSIONS.md`。
 
 ### 注册表
 
