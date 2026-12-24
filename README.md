@@ -10,7 +10,7 @@
 Tatsukini/Tatsukini-Neon-Addon-API
 ```
 
-要求 **NEON//SCOPE apiVersion 1 及以上**：兼容 `V0.1.4_Alpha_Canary_1117_5`（当前 stable）与 `V0.1.4_Alpha_Canary_1222_04`（canary）。其中的 `analyzeAudio / getAnalysis / timeline` 包装需要宿主 ≥ 1222_04；旧宿主上这些函数安全返回 `null` / 空数组，不会报错。
+要求 **NEON//SCOPE apiVersion 3 及以上**（`V0.1.4_Alpha_Canary_1222_04` 起）。Canary 版本不向下兼容 1117_5 的 apiVersion 1；1117_5 稳定版请安装独立的 `Tatsukini-Neon-Addon-API-R`。
 
 > 它是**可选**的。别的插件应当先检测 `window.TatsukiniNeonAddon` 是否存在，不存在就退回自己的实现——不要硬依赖它。
 
@@ -36,7 +36,7 @@ if (api) {
 
 | 成员 | 说明 |
 | --- | --- |
-| `version` | API 层版本号，目前 `2` |
+| `version` | API 层版本号，目前 `2`（本仓库 Canary 版本 / 1.1.0） |
 | `scope` | 注入方插件的 id@version |
 | `clamp(v, a, b)` | 数值钳制 |
 | `lerp(a, b, t)` | 线性插值 |
@@ -54,7 +54,7 @@ if (api) {
 | `generatedTimelineCues()` | 本插件生成的 cue 列表；旧宿主返回 `[]` |
 | `removeTimelineGenerated()` | 清除本插件生成的动作，返回数量；旧宿主返回 `0` |
 
-### 宿主扩展 API（需要宿主 ≥ 1222_04）
+### 宿主扩展 API（需要宿主 ≥ 1222_04 / API v3）
 
 ```js
 const api = window.TatsukiniNeonAddon;
