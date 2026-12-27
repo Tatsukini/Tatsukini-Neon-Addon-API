@@ -1,7 +1,7 @@
 {
   "name": "Tatsukini-Neon-Addon-API",
   "id": "tatsukini-neon-addon-api",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apiVersion": 3,
   "entry": "index.js",
   "description": "NEON//SCOPE 插件公共 API 层 · Canary 频道版本（面向 1222_04+ / 插件 API v3；稳定版独立版本见 Tatsukini-Neon-Addon-API-R）",
@@ -15,5 +15,13 @@
     "api",
     "library",
     "addon"
-  ]
+  ],
+  "compatibility": {
+    "channels": [
+      "canary"
+    ],
+    "minVersion": "0.1.4",
+    "minBuild": "1228_01",
+    "requires": []
+  }
 }

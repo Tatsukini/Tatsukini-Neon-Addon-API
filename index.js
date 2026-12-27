@@ -43,6 +43,11 @@ export async function activate(context) {
   const registry = new Map();
   const api = {
     version: API_VERSION,
+    capabilities: [...(context.capabilities || [])],
+    hasCapability: name => context.capabilities?.includes(name) || false,
+    registerShader: spec => context.registerShader(spec),
+    scenes: context.scenes,
+    setStageOutput: options => context.setStageOutput(options),
     scope: `${context.plugin.id}@${context.plugin.version}`,
 
     // ── 工具 ──────────────────────────────────────────────
