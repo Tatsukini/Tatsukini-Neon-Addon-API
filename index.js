@@ -39,10 +39,15 @@ function spectrumBands(frame, bands = 48) {
   return out;
 }
 
+let active;
 export async function activate(context) {
+  if (context.apiVersion !== 3 || context.version?.channel !== 'canary')
+    throw Error('此公共 API 需要 canary 频道的宿主 API 3');
   const registry = new Map();
   const api = {
     version: API_VERSION,
+    hostApiVersion: context.apiVersion,
+    channel: context.version.channel,
     capabilities: [...(context.capabilities || [])],
     hasCapability: name => context.capabilities?.includes(name) || false,
     registerShader: spec => context.registerShader(spec),
@@ -95,7 +100,7 @@ removeTimelineGenerated: () => (typeof context.timeline?.removeGenerated === 'fu
     register(name, value) {
       if (typeof name !== 'string' || !name) throw new Error('register 需要字符串名字');
       registry.set(name, value);
-      return () => registry.delete(name);
+      return () => registry.get(name) === value && registry.delete(name);
     },
     get(name, fallback = null) {
       return registry.has(name) ? registry.get(name) : fallback;
@@ -112,10 +117,13 @@ removeTimelineGenerated: () => (typeof context.timeline?.removeGenerated === 'fu
       if (!registry.has(key)) registry.set(key, previous.get(key));
     }
   }
+  active = api;
   window[GLOBAL_KEY] = api;
-  context.toast('插件公共 API 已就绪（Tatsukini-Neon-Addon-API）', 'info');
+  context.toast('插件公共 API 已就绪 · ' + context.plugin.id, 'info');
 }
 
-export async function deactivate() {
-  if (window[GLOBAL_KEY]) delete window[GLOBAL_KEY];
+export async function deactivate({ reload = false } = {}) {
+  if (reload) return;
+  if (active && window[GLOBAL_KEY] === active) delete window[GLOBAL_KEY];
+  active = null;
 }

@@ -1,3 +1,5 @@
+## 1.2.2 · 公共工具层 version 仍为 2，新增 hostApiVersion（3）与 channel。
+
 ## 1.2.1 · Canary 1228_01
 
 新增 capabilities、hasCapability(name)、registerShader、scenes 和 setStageOutput。
@@ -40,7 +42,7 @@ if (api) {
 
 | 成员 | 说明 |
 | --- | --- |
-| `version` | API 层版本号，目前 `2`（本仓库 Canary 版本 / 1.2.1） |
+| `version` | API 层版本号，目前 `2`（本仓库 Canary 版本 / 1.2.2） |
 | `scope` | 注入方插件的 id@version |
 | `clamp(v, a, b)` | 数值钳制 |
 | `lerp(a, b, t)` | 线性插值 |

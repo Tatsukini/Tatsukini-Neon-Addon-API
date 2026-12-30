@@ -1,10 +1,10 @@
 {
   "name": "Tatsukini-Neon-Addon-API",
   "id": "tatsukini-neon-addon-api",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "apiVersion": 3,
   "entry": "index.js",
-  "description": "Canary · 1228_01 起，API 3，支持能力查询、场景、独立舞台与 GLSL。",
+  "description": "Canary · 宿主 API 3 · 公共工具层 v2，含音频分析、时间轴、场景、舞台和着色器接口",
   "author": "Tatsukini",
   "license": "AGPL-3.0-or-later",
   "repository": "https://github.com/Tatsukini/Tatsukini-Neon-Addon-API",
@@ -21,7 +21,6 @@
       "canary"
     ],
     "minVersion": "0.1.4",
-    "minBuild": "1228_01",
-    "requires": []
+    "minBuild": "1228_01"
   }
 }
